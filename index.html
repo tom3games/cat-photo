@@ -219,10 +219,10 @@ html[lang=en] .logo .l2{font-size:clamp(30px,9vw,54px)}
   #rSide{gap:7px}#rBtns{gap:8px}#rBtns .btn{min-height:44px}
 }
 /* X のアプリの中で背の低い縦画面: 下の帯（--inapp-bot）の分、写真の段を残して見出しと編集長のひとことを外す */
-@media (max-height:640px) and (orientation:portrait){
-  html.inapp-x #vResult{padding-top:max(50px,calc(env(safe-area-inset-top) + 44px));gap:6px}
-  html.inapp-x #vResult .rhead{display:none}
-  html.inapp-x #editor{display:none}
+@media (max-height:700px) and (orientation:portrait){
+  #vResult{padding-top:max(58px,calc(env(safe-area-inset-top) + 52px));gap:6px}
+  #vResult .rhead{display:none}
+  #editor{display:none}
 }
 @media (max-height:560px) and (orientation:landscape){
   #vTitle{flex-direction:row;flex-wrap:wrap;align-content:space-between;justify-content:center;column-gap:24px;row-gap:8px;padding-top:50px}
