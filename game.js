@@ -927,7 +927,7 @@ function go(id) {
 function applyLang() {
   document.documentElement.lang = S.lang
   $('#langTxt').textContent = T('lang'); $('#tl1').textContent = T('title1'); $('#tl2').textContent = T('title2'); $('#tSub').innerHTML = T('sub')
-  $('#tStart').textContent = T('start'); $('#tHow').textContent = T('how'); $('#hT').textContent = T('howT'); $('#tBack').textContent = T('back'); $('#tGo').textContent = T('go')
+  $('#tStart').textContent = T('start'); $('#bHow').setAttribute('aria-label', T('how')); $('#hT').textContent = T('howT'); $('#tBack').textContent = T('back'); $('#tGo').textContent = T('go')
   const dev = isTouch ? 'sp' : 'pc'
   $('#h1t').textContent = T('h1t'); $('#h1').textContent = T('h1' + dev); $('#h2t').textContent = T('h2t'); $('#h2').textContent = T('h2' + dev)
   $('#h3t').textContent = T('h3t'); $('#h3').textContent = T('h3'); $('#h4t').textContent = T('h4t'); $('#h4').textContent = T('h4' + dev); $('#hRule').textContent = T('scoreRule')
