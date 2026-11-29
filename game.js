@@ -845,6 +845,7 @@ function fitStamp(ph) {
   let fs = 22; st.style.fontSize = fs + 'px'
   while (st.offsetWidth > ph + 8 && fs > 10) { fs--; st.style.fontSize = fs + 'px' }
 }
+if (window.ResizeObserver) new ResizeObserver(() => { if (!$('#vResult').hidden) layoutAlbum() }).observe($('#album'))
 function layoutAlbum() {
   const a = $('#album').getBoundingClientRect(), gap = Math.max(6, Math.min(14, a.width * 0.025)), caph = 24
   // 3列x2段 と 2列x3段 のうち、写真が大きくなる方
