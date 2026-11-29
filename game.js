@@ -932,7 +932,7 @@ function applyLang() {
   $('#h1t').textContent = T('h1t'); $('#h1').textContent = T('h1' + dev); $('#h2t').textContent = T('h2t'); $('#h2').textContent = T('h2' + dev)
   $('#h3t').textContent = T('h3t'); $('#h3').textContent = T('h3'); $('#h4t').textContent = T('h4t'); $('#h4').textContent = T('h4' + dev); $('#hRule').textContent = T('scoreRule')
   $('#tTime').textContent = T('time'); $('#tFilm').textContent = T('film'); $('#tHint').textContent = T('hint')
-  $('#tAgain').textContent = T('again'); $('#tPost').textContent = T('post'); $('#bTitle').setAttribute('aria-label', T('toTitle'))
+  $('#tAgain').textContent = T('again'); $('#bX').setAttribute('aria-label', T('post')); $('#bTitle').setAttribute('aria-label', T('toTitle'))
   $('#catChips').innerHTML = D.CATS.map(c => `<span><i style="background:${c.pat === 'calico' ? `linear-gradient(90deg,${c.light} 33%,${c.base} 33% 66%,${c.dark} 66%)` : c.pat === 'tux' ? `linear-gradient(${c.base} 50%,${c.light} 50%)` : c.base}"></i>${c[S.lang]}</span>`).join('')
   document.title = S.lang === 'ja' ? 'ねこカメラマン｜一番かわいい瞬間を撮れ' : 'CAT PHOTOGRAPHER | Catch the cutest moment'
   if (S.view === 'result' && S.result) { const keep = S.revealed; showResult(); if (keep) finishReveal() }
