@@ -47,7 +47,7 @@ window.NC_DATA = {
       film: 'フィルム', time: 'のこり', ready: 'かまえて…', goTxt: 'スタート！', end: 'そこまで！', last: 'ラスト1枚',
       hint: '耳ぴく・しっぽゆらゆら＝もうすぐかわいい', snap: 'パシャ', wind: 'ジーッ', empty: 'カチッ…',
       dev: '現像中…', devSub: '写真屋さんが焼いています', resT: 'できあがった写真', total: '合計',
-      again: 'もう一回', save: '画像を保存', post: 'Xでポスト', xText: 'ねこカメラマンで5枚撮って{n}点、称号は「{t}」でした。編集長「{e}」', xTag: '#ねこカメラマン', toTitle: 'タイトル', skip: 'タップで飛ばす', saved: '保存しました',
+      again: 'もう一回', save: '画像を保存', post: 'Xでポスト', xText: 'ねこカメラマンで5枚撮って{n}点、称号は「{t}」でした。編集長「{e}」', xTag: '#ねこカメラマン', toTitle: 'タイトルへ', skip: 'タップで飛ばす', saved: '保存しました',
       best: 'ベスト', miracle: '奇跡の1枚', unshot: '撮り忘れ', pts: '点', editor: '週刊ふみふみ 編集長',
       bubShy: '…見てた？', bubStink: 'くさっ', bubBox: 'ガサガサ', bubSlip: 'ズルッ', bubThud: 'ドテッ', bubPounce: 'シュッ',
       tags: { blur: 'ブレ', butt: 'おしり', cut: '見切れ', far: '遠い', early: '早すぎ', late: 'おそかった', none: '猫いない', two: '2匹', double: 'ダブルあくび' },

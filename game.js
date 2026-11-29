@@ -912,13 +912,6 @@ const GAME_URL = 'https://tom3games.github.io/cat-photo/'
 function xText() { const R = S.result; if (!R) return ''; return T('xText').replace('{n}', R.total).replace('{t}', tierInfo(R)[S.lang]).replace('{e}', S.edLine || '') + ' ' + T('xTag') }
 function xIntent() { return 'https://x.com/intent/post?text=' + encodeURIComponent(xText()) + '&url=' + encodeURIComponent(GAME_URL) }
 function postX() { if (!S.result) return; window.open(xIntent(), '_blank', 'noopener') }
-async function saveImage() {
-  const c = await makeCard(), blob = await new Promise(r => c.toBlob(r, 'image/png'))
-  const file = new File([blob], 'cat-photo.png', { type: 'image/png' })
-  try { if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: T('title1') + T('title2') }); return blob } } catch (e) { if (e && e.name === 'AbortError') return blob }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cat-photo.png'; a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(T('saved')); return blob
-}
 function toast(s, kind) { const d = document.createElement('div'); d.className = 'toast' + (kind ? ' ' + kind : ''); d.textContent = s; document.body.appendChild(d); setTimeout(() => d.remove(), 1600) }
 
 // ---------- 画面と言語
@@ -939,7 +932,7 @@ function applyLang() {
   $('#h1t').textContent = T('h1t'); $('#h1').textContent = T('h1' + dev); $('#h2t').textContent = T('h2t'); $('#h2').textContent = T('h2' + dev)
   $('#h3t').textContent = T('h3t'); $('#h3').textContent = T('h3'); $('#h4t').textContent = T('h4t'); $('#h4').textContent = T('h4' + dev); $('#hRule').textContent = T('scoreRule')
   $('#tTime').textContent = T('time'); $('#tFilm').textContent = T('film'); $('#tHint').textContent = T('hint')
-  $('#tAgain').textContent = T('again'); $('#tSave').textContent = T('save'); $('#tPost').textContent = T('post'); $('#tTitle').textContent = T('toTitle')
+  $('#tAgain').textContent = T('again'); $('#tPost').textContent = T('post'); $('#bTitle').setAttribute('aria-label', T('toTitle'))
   $('#catChips').innerHTML = D.CATS.map(c => `<span><i style="background:${c.pat === 'calico' ? `linear-gradient(90deg,${c.light} 33%,${c.base} 33% 66%,${c.dark} 66%)` : c.pat === 'tux' ? `linear-gradient(${c.base} 50%,${c.light} 50%)` : c.base}"></i>${c[S.lang]}</span>`).join('')
   document.title = S.lang === 'ja' ? 'ねこカメラマン｜一番かわいい瞬間を撮れ' : 'CAT PHOTOGRAPHER | Catch the cutest moment'
   if (S.view === 'result' && S.result) { const keep = S.revealed; showResult(); if (keep) finishReveal() }
@@ -1040,7 +1033,6 @@ function boot() {
   on('#bShutter', () => shoot())
   on('#bZoom', () => { if (S.view === 'play') setZoom(S.zoom === 2 ? 1 : 2) })
   on('#bAgain', () => { Snd.sfx('tap'); startGame() })
-  on('#bSave', () => saveImage())
   on('#bX', () => { Snd.sfx('tap'); postX() })
   on('#bTitle', () => { Snd.sfx('tap'); go('vTitle') })
   on('#album', () => finishReveal())
@@ -1055,7 +1047,7 @@ function boot() {
 
 // 検証用の窓口
 window.nc = {
-  S, CATS, L, D, Snd, startGame, shoot, evalShot, endGame, layout, finishReveal, makeCard, saveImage, xText, xIntent, postX, GAME_URL, runBot, setZoom, applyCamera,
+  S, CATS, L, D, Snd, startGame, shoot, evalShot, endGame, layout, finishReveal, makeCard, xText, xIntent, postX, GAME_URL, runBot, setZoom, applyCamera,
   fps: () => fps,
   snap: () => capturePhoto({ blur: 0 }).toDataURL('image/jpeg', 0.85),
   screenOf(i) { applyCamera(); const v = CATS[i].head.getWorldPosition(new THREE.Vector3()).project(camera); return [(v.x * 0.5 + 0.5) * L.W, (-v.y * 0.5 + 0.5) * L.H] },
