@@ -933,7 +933,7 @@ function applyLang() {
   $('#h1t').textContent = T('h1t'); $('#h1').textContent = T('h1' + dev); $('#h2t').textContent = T('h2t'); $('#h2').textContent = T('h2' + dev)
   $('#h3t').textContent = T('h3t'); $('#h3').textContent = T('h3'); $('#h4t').textContent = T('h4t'); $('#h4').textContent = T('h4' + dev); $('#hRule').textContent = T('scoreRule')
   $('#tTime').textContent = T('time'); $('#tFilm').textContent = T('film'); $('#tHint').textContent = T('hint')
-  $('#tAgain').textContent = T('again'); $('#bX').setAttribute('aria-label', T('post')); $('#bTitle').setAttribute('aria-label', T('toTitle'))
+  $('#tAgain').textContent = T('again'); $('#bX').setAttribute('aria-label', T('post'))
   $('#catChips').innerHTML = D.CATS.map(c => `<span><i style="background:${c.pat === 'calico' ? `linear-gradient(90deg,${c.light} 33%,${c.base} 33% 66%,${c.dark} 66%)` : c.pat === 'tux' ? `linear-gradient(${c.base} 50%,${c.light} 50%)` : c.base}"></i>${c[S.lang]}</span>`).join('')
   document.title = S.lang === 'ja' ? 'ねこカメラマン｜一番かわいい瞬間を撮れ' : 'CAT PHOTOGRAPHER | Catch the cutest moment'
   if (S.view === 'result' && S.result) { const keep = S.revealed; showResult(); if (keep) finishReveal() }
@@ -1035,7 +1035,6 @@ function boot() {
   on('#bZoom', () => { if (S.view === 'play') setZoom(S.zoom === 2 ? 1 : 2) })
   on('#bAgain', () => { Snd.sfx('tap'); startGame() })
   on('#bX', () => { Snd.sfx('tap'); postX() })
-  on('#bTitle', () => { Snd.sfx('tap'); go('vTitle') })
   on('#album', () => finishReveal())
   on('#bLang', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('lang', S.lang); applyLang() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); S.muted = Snd.muted; $('#icOn').hidden = Snd.muted; $('#icOff').hidden = !Snd.muted; store.set('mute', Snd.muted ? '1' : '0') })
