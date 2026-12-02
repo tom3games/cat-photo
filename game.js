@@ -20,14 +20,28 @@ const FOV1 = 42, FOV2 = 20
 const YAW_LIM = 40, PITCH_MIN = -40, PITCH_MAX = 8
 
 // ---------- 状態
+// 言語: ?lang=ko などで固定して開ける。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
 const S = {
-  lang: store.get('lang', (navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en'),
+  lang: (() => { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), v = store.get('lang', ''), n = (navigator.language || 'ja').toLowerCase(); return LANGS.includes(q) ? q : LANGS.includes(v) ? v : n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en' })(),
   muted: store.get('mute', '0') === '1',
   view: 'title', phase: 'none', t: 0, left: PLAY_T, cd: 0, seed: 1, rng: Math.random, sim: false,
   yaw: 0, pitch: -14, zoom: 1, fov: FOV1, camSpeed: 0, cool: 0, films: FILMS, shots: [], endT: 0,
   keys: {}, inDX: 0, inDY: 0, paused: false, result: null, titleT: 0,
 }
 const T = k => D.TXT[S.lang][k] ?? D.TXT.ja[k] ?? k
+const S3 = (ja, en, ko) => S.lang === 'ja' ? ja : S.lang === 'ko' ? ko : en
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('bLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; if (r.right - mw < 4) { m.style.left = Math.round(Math.max(4, r.left)) + 'px'; m.style.right = 'auto' } else { m.style.right = Math.max(4, Math.round(innerWidth - r.right)) + 'px'; m.style.left = 'auto' } }
+function langButton() { document.getElementById('bLang').innerHTML = LANG_ICON + LANG_LABEL[S.lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === S.lang))) }
+function bindLangMenu(pick) {
+  document.getElementById('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+  const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+}
+
 
 // ---------- 描画の土台
 const canvas = $('#gl')
@@ -874,9 +888,9 @@ async function makeCard() {
   const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#f6e9d0'); g.addColorStop(1, '#e4cda5'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350)
   x.fillStyle = 'rgba(150,110,60,.1)'; for (let yy = 8; yy < 1350; yy += 22) for (let xx = (yy / 22 % 2) * 11 + 8; xx < 1080; xx += 22) { x.beginPath(); x.arc(xx, yy, 1.6, 0, 7); x.fill() }
   x.textAlign = 'center'; x.lineJoin = 'round'
-  const disp = "'Mochiy Pop One','Hiragino Maru Gothic ProN',sans-serif", body = "'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif"
-  x.font = `76px ${disp}`; x.lineWidth = 14; x.strokeStyle = '#fff'; const ttl = S.lang === 'ja' ? 'ねこカメラマン' : 'CAT PHOTOGRAPHER'; x.strokeText(ttl, 540, 112); x.fillStyle = '#2b2320'; x.fillText(ttl, 540, 112)
-  x.font = `900 26px ${body}`; x.fillStyle = '#b9541a'; x.fillText(S.lang === 'ja' ? `フィルム5枚・60秒の撮影結果  ${dateStr()}` : `5 shots in 60 seconds  ${dateStr()}`, 540, 156)
+  const disp = "'Mochiy Pop One','Black Han Sans','Hiragino Maru Gothic ProN','Apple SD Gothic Neo',sans-serif", body = "'M PLUS Rounded 1c','Gothic A1','Hiragino Maru Gothic ProN','Apple SD Gothic Neo',sans-serif"
+  x.font = `76px ${disp}`; x.lineWidth = 14; x.strokeStyle = '#fff'; const ttl = S3('ねこカメラマン', 'CAT PHOTOGRAPHER', '고양이 사진가'); x.strokeText(ttl, 540, 112); x.fillStyle = '#2b2320'; x.fillText(ttl, 540, 112)
+  x.font = `900 26px ${body}`; x.fillStyle = '#b9541a'; x.fillText(S3(`フィルム5枚・60秒の撮影結果  ${dateStr()}`, `5 shots in 60 seconds  ${dateStr()}`, `필름 5장·60초 촬영 결과  ${dateStr()}`), 540, 156)
   const order = [R.best, ...S.shots.map((_, i) => i).filter(i => i !== R.best)].filter(i => i >= 0)
   while (order.length < FILMS) order.push(-1)
   const capOf = i => { const s = S.shots[i]; return s ? momName(s.type) + (s.tags.includes('blur') ? ` (${D.TXT[S.lang].tags.blur})` : '') : '' }
@@ -927,7 +941,7 @@ function go(id) {
 }
 function applyLang() {
   document.documentElement.lang = S.lang
-  $('#langTxt').textContent = T('lang'); $('#tl1').textContent = T('title1'); $('#tl2').textContent = T('title2'); $('#tSub').innerHTML = T('sub')
+  langButton(); if (S.lang === 'ko' && document.fonts && document.fonts.load) ['400 20px "Black Han Sans"', '800 20px "Gothic A1"'].forEach(f => document.fonts.load(f, '가').catch(() => {})); $('#tl1').textContent = T('title1'); $('#tl2').textContent = T('title2'); $('#tSub').innerHTML = T('sub')
   $('#tStart').textContent = T('start'); $('#bHow').setAttribute('aria-label', T('how')); $('#hT').textContent = T('howT'); $('#tBack').textContent = T('back'); $('#tGo').textContent = T('go')
   const dev = isTouch ? 'sp' : 'pc'
   $('#h1t').textContent = T('h1t'); $('#h1').textContent = T('h1' + dev); $('#h2t').textContent = T('h2t'); $('#h2').textContent = T('h2' + dev)
@@ -935,7 +949,7 @@ function applyLang() {
   $('#tTime').textContent = T('time'); $('#tFilm').textContent = T('film'); $('#tHint').textContent = T('hint')
   $('#tAgain').textContent = T('again'); $('#bX').setAttribute('aria-label', T('post'))
   $('#catChips').innerHTML = D.CATS.map(c => `<span><i style="background:${c.pat === 'calico' ? `linear-gradient(90deg,${c.light} 33%,${c.base} 33% 66%,${c.dark} 66%)` : c.pat === 'tux' ? `linear-gradient(${c.base} 50%,${c.light} 50%)` : c.base}"></i>${c[S.lang]}</span>`).join('')
-  document.title = S.lang === 'ja' ? 'ねこカメラマン｜一番かわいい瞬間を撮れ' : 'CAT PHOTOGRAPHER | Catch the cutest moment'
+  document.title = S3('ねこカメラマン｜一番かわいい瞬間を撮れ', 'CAT PHOTOGRAPHER | Catch the cutest moment', '고양이 사진가 | 가장 귀여운 순간을 찍어라')
   if (S.view === 'result' && S.result) { const keep = S.revealed; showResult(); if (keep) finishReveal() }
 }
 
@@ -1036,7 +1050,7 @@ function boot() {
   on('#bAgain', () => { Snd.sfx('tap'); startGame() })
   on('#bX', () => { Snd.sfx('tap'); postX() })
   on('#album', () => finishReveal())
-  on('#bLang', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('lang', S.lang); applyLang() })
+  bindLangMenu(l => { S.lang = l; store.set('lang', S.lang); applyLang() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); S.muted = Snd.muted; $('#icOn').hidden = Snd.muted; $('#icOff').hidden = !Snd.muted; store.set('mute', Snd.muted ? '1' : '0') })
   window.addEventListener('resize', layout)
   document.addEventListener('visibilitychange', () => { lastT = performance.now(); acc = 0 })
